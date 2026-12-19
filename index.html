@@ -69,7 +69,6 @@ scene.add(new T.HemisphereLight(0xcfe0ff,0x1a2438,.95));
 var sun=new T.DirectionalLight(0xfff0d0,.9);sun.position.set(-10,20,14);scene.add(sun);
 var grid=new T.GridHelper(300,150,0x3a5070,0x223350);grid.position.set(72,-.3,0);scene.add(grid);
 
-// ---------- helpers ----------
 var scr=[],anim=[];
 function cv(w,h,f){var c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);var t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;return t}
 function M(c,o){return new T.MeshStandardMaterial(Object.assign({color:c,roughness:.7,flatShading:true},o||{}))}

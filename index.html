@@ -48,7 +48,7 @@ button:focus-visible{outline:2px solid #f2b544;outline-offset:2px}
 <section class="slide" data-c="#8fb4ff"><h2>FrameVR ISCO Lab</h2><p>The same lab, opened to visitors in FrameVR.</p></section>
 <section class="slide" data-c="#f2b544"><h2>March: World Immersive Learning Labs</h2><p>March 25–27 is the showcase. The weeks before it are buffer weeks for fixes and late items.</p></section>
 <section class="slide" data-c="#e88f5a"><h2>Report making</h2><p>After the event, compile the results of everything above into the final report.</p></section>
-<section class="slide" data-c="#f2b544"><h2>Gantt chart: drag to adjust</h2><p>Drag a bar to move it. Drag its white end to change its length. A bar turns red if it starts before something it depends on ends.</p><p>Week 1 starts Jan 4. Only Jan 4–11 and March 25–27 are fixed dates; the rest are my estimates.</p><button class="step" id="gr">Reset schedule</button></section>
+<section class="slide" data-c="#f2b544"><h2>Gantt chart: drag to adjust</h2><p>Drag a bar to move it. Drag its white end to change its length. A bar turns red if it starts before something it depends on ends.</p><p>Week 1 starts Jan 4. Only Jan 4–11 and March 25–27 are fixed dates; the rest are my estimates.</p><p>Click a label on the left to rename it. Saving stores the schedule in this browser only.</p><button class="step" id="gs">Save schedule</button> <button class="step" id="gr">Reset schedule</button></section>
 <section class="slide" data-c="#f2b544"><h2>The quarter at a glance</h2>
 <ul><li>Jan 4–11: buildings listed, built, optimized, uploaded</li><li>Jan–Feb: garden, UP Cebu intern teams, catalog, FrameVR spaces, ISCO Lab</li><li>March: buffer weeks, the event on March 25–27, then the report</li></ul></section>
 </div>
@@ -77,7 +77,7 @@ function bx(w,h,d,m,x,y,z,p){var o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.posi
 function cy(r1,r2,h,m,x,y,z,p,s){var o=new T.Mesh(new T.CylinderGeometry(r1,r2,h,s||20),m);o.position.set(x,y,z);p&&p.add(o);return o}
 function sph(r,m,x,y,z,p){var o=new T.Mesh(new T.SphereGeometry(r,14,10),m);o.position.set(x,y,z);p&&p.add(o);return o}
 function grp(p,x,y,z){var g=new T.Group();g.position.set(x,y,z);p.add(g);return g}
-function txt(s,bg,fg){return cv(512,128,function(g,w,h){if(bg){g.fillStyle=bg;g.fillRect(0,0,w,h)}g.fillStyle=fg||'#f1e8d4';g.font='700 54px "Bricolage Grotesque",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(s,w/2,h/2+3)})}
+function txt(s,bg,fg){return cv(512,128,function(g,w,h){if(bg){g.fillStyle=bg;g.fillRect(0,0,w,h)}g.fillStyle=fg||'#f1e8d4';var fs=54,F=function(){g.font='700 '+fs+'px "Bricolage Grotesque",sans-serif'};F();var mw=g.measureText(s).width;if(mw>w-24){fs=Math.floor(fs*(w-24)/mw);F()}g.textAlign='center';g.textBaseline='middle';g.fillText(s,w/2,h/2+3)})}
 function plate(s,bg,fg,w,p,x,y,z){var m=new T.Mesh(new T.PlaneGeometry(w,w/4),B({map:txt(s,bg,fg)}));m.position.set(x,y,z);p.add(m);return m}
 function tag(s,w,p,x,y,z){var sp=new T.Sprite(new T.SpriteMaterial({map:txt(s,'rgba(14,24,40,.88)'),depthWrite:false}));sp.scale.set(w,w/4,1);sp.position.set(x,y,z);p.add(sp);return sp}
 function page(w,h,col,cols){var t=cv(w,h*2,function(g){g.fillStyle='#e9eef5';g.fillRect(0,0,w,h*2);var rows=4,p=w*.04,cw=(w-p*(cols+1))/cols,ch=h/rows-p;
@@ -197,9 +197,9 @@ var MN=['Jan','Feb','Mar','Apr'];function dt(d){var x=new Date(Date.UTC(2027,0,4
 for(var w=0;w<13;w++){tg(dt(w*7),2.6,x0+(w+.5)*U,6.4,'#f1e8d4');tg('W'+(w+1),2.2,x0+(w+.5)*U,7.2,'#a9b4c4')}
 for(var w2=0;w2<=13;w2++)bx(.02,.02,11.8,M(0x4a6285),x0+w2*U,.1,0,g);
 var base=[['Building set',0,8,0x7fd1b9],['AR Perma garden',7,42,0x8fb4ff],['Team Tulay XR',7,35,0x8fb4ff],['Team Seiza',7,42,0x8fb4ff],['Seiza catalog',14,35,0x8fb4ff],['FrameVR space',35,28,0x8fb4ff],['Seiza ISCO Lab',14,42,0x8fb4ff],['FrameVR ISCO Lab',56,14,0x8fb4ff],['Buffer weeks',70,10,0xc9b27a],['Learning Labs event',80,3,0xf2b544],['Report making',84,7,0xe88f5a]];
-var rows=base.map(function(r){return{n:r[0],s:r[1],d:r[2],c:r[3]}}),bars=[],hs=[],lb=[],gr=rows.map(function(){return reduce?1:0});
+var rows=base.map(function(r){return{n:r[0],s:r[1],d:r[2],c:r[3]}}),bars=[],hs=[],lb=[],lab=[],gr=rows.map(function(){return reduce?1:0});
 var deps=[[4,0],[7,6],[9,0],[9,1],[9,2],[9,3],[9,4],[9,5],[9,6],[9,7],[10,9]];
-rows.forEach(function(r,i){var z=-5.2+i*1.04;if(i%2)bx(25,.02,1.04,M(0x1b2c47),0,.11,z,g);tag(r.n,3.6,g,-9.8,.3,z);
+rows.forEach(function(r,i){var z=-5.2+i*1.04;if(i%2)bx(25,.02,1.04,M(0x1b2c47),0,.11,z,g);lab.push(tag(r.n,3.6,g,-9.8,.3,z));
 var geo=new T.BoxGeometry(1,.5,.7);geo.translate(.5,.25,0);var b=new T.Mesh(geo,M(r.c));b.position.set(0,.12,z);g.add(b);bars.push(b);hs.push(bx(.3,.7,.9,M(0xffffff),0,.35,z,g));
 var cs=document.createElement('canvas');cs.width=640;cs.height=96;var tx=new T.CanvasTexture(cs);var lp=new T.Mesh(new T.PlaneGeometry(5,.75),B({map:tx,transparent:true,depthWrite:false}));lp.rotation.x=-Math.PI/2;lp.position.set(0,.8,z);g.add(lp);lb.push([lp,cs,tx])});
 function upd(i,draw){var r=rows[i],x=x0+r.s*UD,w=r.d*UD*gr[i],bad=deps.some(function(d){return d[0]===i&&r.s<rows[d[1]].s+rows[d[1]].d}),left=r.s+r.d>66,L=lb[i];
@@ -211,11 +211,20 @@ anim.push(function(){var q=reduce?9:performance.now()/1000-et;gr.forEach(functio
 var rc=new T.Raycaster(),mv=new T.Vector2(),pl=new T.Plane(new T.Vector3(0,1,0),-.4),hp=new T.Vector3(),drag=null,el=R.domElement;
 function ray(e){var r=el.getBoundingClientRect();mv.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);rc.setFromCamera(mv,cam)}
 function dayAt(e){ray(e);return rc.ray.intersectPlane(pl,hp)?(hp.x-sG.position.x-x0)/UD:null}
-function pick(e){ray(e);var h=rc.intersectObjects(hs.concat(bars),false)[0];if(!h)return null;var i=hs.indexOf(h.object);return i>-1?{i:i,m:'size'}:{i:bars.indexOf(h.object),m:'move'}}
-el.addEventListener('pointerdown',function(e){if(cur!==11)return;var p=pick(e),d=p&&dayAt(e);if(!p||d===null)return;var r=rows[p.i];drag={i:p.i,m:p.m,o:p.m==='move'?d-r.s:d-(r.s+r.d)};el.setPointerCapture(e.pointerId);e.preventDefault()});
-el.addEventListener('pointermove',function(e){if(cur!==11)return;if(!drag){el.style.cursor=pick(e)?'grab':'';return}var d=dayAt(e);if(d===null)return;var r=rows[drag.i];if(drag.m==='move')r.s=Math.max(0,Math.min(DAYS-r.d,Math.round(d-drag.o)));else r.d=Math.max(1,Math.min(DAYS-r.s,Math.round(d-drag.o-r.s)));updAll(true)});
+function pick(e){ray(e);var h=rc.intersectObjects(hs.concat(bars,lab),false)[0];if(!h)return null;var li=lab.indexOf(h.object);if(li>-1)return{i:li,m:'edit'};var i=hs.indexOf(h.object);return i>-1?{i:i,m:'size'}:{i:bars.indexOf(h.object),m:'move'}}
+el.addEventListener('pointerdown',function(e){if(cur!==11)return;var p=pick(e),d=p&&dayAt(e);if(p&&p.m==='edit'){e.preventDefault();edit(p.i);return}if(!p||d===null)return;var r=rows[p.i];drag={i:p.i,m:p.m,o:p.m==='move'?d-r.s:d-(r.s+r.d)};el.setPointerCapture(e.pointerId);e.preventDefault()});
+el.addEventListener('pointermove',function(e){if(cur!==11)return;if(!drag){el.style.cursor=pick(e)?'grab':'';return}var d=dayAt(e);if(d===null)return;var r=rows[drag.i];if(drag.m==='move')r.s=Math.max(0,Math.min(DAYS-r.d,Math.round(d-drag.o)));else r.d=Math.max(1,Math.min(DAYS-r.s,Math.round(d-drag.o-r.s)));updAll(true);mark()});
 ['pointerup','pointercancel'].forEach(function(n){el.addEventListener(n,function(){drag=null})});
-var rb=document.getElementById('gr');if(rb)rb.onclick=function(){rows.forEach(function(r,i){r.s=base[i][1];r.d=base[i][2]});updAll(true)}})();
+var rb=document.getElementById('gr');if(rb)rb.onclick=function(){rows.forEach(function(r,i){r.s=base[i][1];r.d=base[i][2];r.n=base[i][0];setLab(i)});updAll(true);mark()};
+var inp=document.createElement('input');inp.maxLength=26;inp.setAttribute('aria-label','Project name');inp.style.cssText='position:fixed;display:none;z-index:5;font:inherit;font-size:16px;padding:4px 8px;width:210px;background:#0e1828;color:#f1e8d4;border:2px solid #f2b544';document.body.appendChild(inp);var ei=-1;
+function setLab(i){var s=lab[i],o=s.material.map;s.material.map=txt(rows[i].n,'rgba(14,24,40,.88)');s.material.needsUpdate=true;if(o)o.dispose()}
+function edit(i){ei=i;var v=new T.Vector3(),r=el.getBoundingClientRect();lab[i].getWorldPosition(v);v.project(cam);inp.style.left=Math.max(8,(v.x*.5+.5)*r.width-105)+'px';inp.style.top=((-v.y*.5+.5)*r.height-16)+'px';inp.value=rows[i].n;inp.style.display='block';inp.focus();inp.select()}
+function done(ok){if(ei<0)return;var i=ei,v=inp.value.trim();ei=-1;inp.style.display='none';if(ok&&v&&v!==rows[i].n){rows[i].n=v;setLab(i);mark()}}
+inp.addEventListener('keydown',function(e){if(e.key==='Enter')done(true);if(e.key==='Escape')done(false);e.stopPropagation()});inp.addEventListener('blur',function(){done(true)});
+var KEY='timeline-gantt-v1',gs=document.getElementById('gs');
+function mark(){if(gs&&gs.textContent==='Save schedule')gs.textContent='Save changes'}
+try{var sv=JSON.parse(localStorage.getItem(KEY)||'null');if(sv&&sv.length===rows.length){sv.forEach(function(x,i){if(typeof x.s==='number'&&typeof x.d==='number'&&x.d>=1&&x.s>=0&&x.s+x.d<=DAYS){rows[i].s=x.s;rows[i].d=x.d}if(typeof x.n==='string'&&x.n.trim()){rows[i].n=x.n.slice(0,26);setLab(i)}});updAll(true)}}catch(err){}
+if(gs)gs.onclick=function(){try{localStorage.setItem(KEY,JSON.stringify(rows.map(function(r){return{n:r.n,s:r.s,d:r.d}})));gs.textContent='Saved \u2713'}catch(err){gs.textContent='Could not save'}setTimeout(function(){gs.textContent='Save schedule'},1600)}})();
 if(false)(function(){var g=grp(sG,0,0,0),U=1.1,x0=-7.15;bx(25,.2,13.4,M(0x1f3350),0,-.1,0,g);
 function tg(s,w,x,z){var sp=new T.Sprite(new T.SpriteMaterial({map:txt(s),depthWrite:false}));sp.scale.set(w,w/4,1);sp.position.set(x,.3,z);g.add(sp)}
 [[0,4,0x2c5a52,'Jan'],[4,4,0x2c4a6e,'Feb'],[8,5,0x5a4a22,'Mar']].forEach(function(m){bx(m[1]*U,.05,11.8,M(m[2]),x0+(m[0]+m[1]/2)*U,.05,0,g);tg(m[3],3,x0+(m[0]+m[1]/2)*U,7.2)});

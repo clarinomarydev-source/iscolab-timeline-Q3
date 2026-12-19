@@ -13,6 +13,7 @@ html{scroll-padding-top:env(safe-area-inset-top,0px)}
 html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font-family:"Bricolage Grotesque",system-ui,sans-serif;overflow:hidden}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #min{float:right;position:sticky;top:0;margin:-4px -4px 6px 10px;padding:2px 12px;line-height:1.2}
+#gs{display:inline-flex;align-items:center;gap:6px}
 #panel.min{padding:10px 14px}
 #panel.min .slide>*:not(h1):not(h2){display:none}
 #panel.min h1,#panel.min h2{font-size:clamp(16px,2vw,20px);margin:0}
@@ -48,7 +49,7 @@ button:focus-visible{outline:2px solid #f2b544;outline-offset:2px}
 <section class="slide" data-c="#8fb4ff"><h2>FrameVR ISCO Lab</h2><p>The same lab, opened to visitors in FrameVR.</p></section>
 <section class="slide" data-c="#f2b544"><h2>March: World Immersive Learning Labs</h2><p>March 25–27 is the showcase. The weeks before it are buffer weeks for fixes and late items.</p></section>
 <section class="slide" data-c="#e88f5a"><h2>Report making</h2><p>After the event, compile the results of everything above into the final report.</p></section>
-<section class="slide" data-c="#f2b544"><h2>Gantt chart: drag to adjust</h2><p>Drag a bar to move it. Drag its white end to change its length. A bar turns red if it starts before something it depends on ends.</p><p>Week 1 starts Jan 4. Only Jan 4–11 and March 25–27 are fixed dates; the rest are my estimates.</p><p>Click a label on the left to rename it. Saving stores the schedule in this browser only.</p><button class="step" id="gs">Save schedule</button> <button class="step" id="gr">Reset schedule</button></section>
+<section class="slide" data-c="#f2b544"><h2>Gantt chart: drag to adjust</h2><p>Drag a bar to move it. Drag its white end to change its length. A bar turns red if it starts before something it depends on ends.</p><p>Week 1 starts Jan 4. Only Jan 4–11 and March 25–27 are fixed dates; the rest are my estimates.</p><p>Click a label on the left to rename it. Press the save icon to keep your changes. They come back when you reopen the page.</p><button class="step" id="gs" aria-label="Save schedule" title="Save schedule"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h11l4 4v14H5z"/><path d="M8 3v6h8V3M8 21v-7h8v7"/></svg><span id="gst" aria-live="polite"></span></button> <button class="step" id="gr">Reset schedule</button></section>
 <section class="slide" data-c="#f2b544"><h2>The quarter at a glance</h2>
 <ul><li>Jan 4–11: buildings listed, built, optimized, uploaded</li><li>Jan–Feb: garden, UP Cebu intern teams, catalog, FrameVR spaces, ISCO Lab</li><li>March: buffer weeks, the event on March 25–27, then the report</li></ul></section>
 </div>
@@ -221,10 +222,19 @@ function setLab(i){var s=lab[i],o=s.material.map;s.material.map=txt(rows[i].n,'r
 function edit(i){ei=i;var v=new T.Vector3(),r=el.getBoundingClientRect();lab[i].getWorldPosition(v);v.project(cam);inp.style.left=Math.max(8,(v.x*.5+.5)*r.width-105)+'px';inp.style.top=((-v.y*.5+.5)*r.height-16)+'px';inp.value=rows[i].n;inp.style.display='block';inp.focus();inp.select()}
 function done(ok){if(ei<0)return;var i=ei,v=inp.value.trim();ei=-1;inp.style.display='none';if(ok&&v&&v!==rows[i].n){rows[i].n=v;setLab(i);mark()}}
 inp.addEventListener('keydown',function(e){if(e.key==='Enter')done(true);if(e.key==='Escape')done(false);e.stopPropagation()});inp.addEventListener('blur',function(){done(true)});
-var KEY='timeline-gantt-v1',gs=document.getElementById('gs');
-function mark(){if(gs&&gs.textContent==='Save schedule')gs.textContent='Save changes'}
+var KEY='timeline-gantt-v1',gs=document.getElementById('gs'),gst=document.getElementById('gst'),dirty=false;
+function mark(){dirty=true;if(gst)gst.textContent=' unsaved'}
 try{var sv=JSON.parse(localStorage.getItem(KEY)||'null');if(sv&&sv.length===rows.length){sv.forEach(function(x,i){if(typeof x.s==='number'&&typeof x.d==='number'&&x.d>=1&&x.s>=0&&x.s+x.d<=DAYS){rows[i].s=x.s;rows[i].d=x.d}if(typeof x.n==='string'&&x.n.trim()){rows[i].n=x.n.slice(0,26);setLab(i)}});updAll(true)}}catch(err){}
-if(gs)gs.onclick=function(){try{localStorage.setItem(KEY,JSON.stringify(rows.map(function(r){return{n:r.n,s:r.s,d:r.d}})));gs.textContent='Saved \u2713'}catch(err){gs.textContent='Could not save'}setTimeout(function(){gs.textContent='Save schedule'},1600)}})();
+var dbd=null;
+function snap(){return rows.map(function(r){return{n:r.n,s:r.s,d:r.d}})}
+function apply(sv){if(!sv||sv.length!==rows.length)return false;sv.forEach(function(x,i){if(x&&typeof x.s==='number'&&typeof x.d==='number'&&x.d>=1&&x.s>=0&&x.s+x.d<=DAYS){rows[i].s=x.s;rows[i].d=x.d}if(x&&typeof x.n==='string'&&x.n.trim()){rows[i].n=x.n.slice(0,26);setLab(i)}});updAll(true);return true}
+function flash(m){if(!gst)return;gst.textContent=m;setTimeout(function(){if(gst.textContent===m)gst.textContent=dirty?' unsaved':''},1800)}
+function save(){var s=snap(),ok=false;try{localStorage.setItem(KEY,JSON.stringify(s));ok=true}catch(err){}
+var p=dbd?dbd.set({v:1,rows:s}).then(function(){return true},function(){return false}):Promise.resolve(false);
+return p.then(function(k){if(k||ok){dirty=false;flash(' saved \u2713')}else flash(' could not save')})}
+if(gs)gs.onclick=save;
+addEventListener('pagehide',function(){if(dirty)save()});document.addEventListener('visibilitychange',function(){if(document.hidden&&dirty)save()});
+(async function(){try{if(!window.claude)return;var u=await claude.use('user'),d=await claude.use('db');if(!u||!d)return;var id=await u.id();if(!id)return;dbd=d.doc('data/users/'+id+'/gantt');var sn=await dbd.get();if(sn.exists&&!dirty){var x=sn.data();if(x&&x.rows)apply(x.rows)}}catch(err){}})()})();
 if(false)(function(){var g=grp(sG,0,0,0),U=1.1,x0=-7.15;bx(25,.2,13.4,M(0x1f3350),0,-.1,0,g);
 function tg(s,w,x,z){var sp=new T.Sprite(new T.SpriteMaterial({map:txt(s),depthWrite:false}));sp.scale.set(w,w/4,1);sp.position.set(x,.3,z);g.add(sp)}
 [[0,4,0x2c5a52,'Jan'],[4,4,0x2c4a6e,'Feb'],[8,5,0x5a4a22,'Mar']].forEach(function(m){bx(m[1]*U,.05,11.8,M(m[2]),x0+(m[0]+m[1]/2)*U,.05,0,g);tg(m[3],3,x0+(m[0]+m[1]/2)*U,7.2)});
